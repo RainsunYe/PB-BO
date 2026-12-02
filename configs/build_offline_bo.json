@@ -1,7 +1,8 @@
 {
   "input_csv": "dataset/offline.csv",
-  "static_features_dir": "dataset/static_features/embedding",
-  "output_dir": "data/offline_bo",
+  "static_features_dir": "data/offline_bo/embedding",
+  "value_vocab": "data/offline_bo/embedding/value_vocab.json",
+  "output_dir": "runs/offline_features",
   "seed": 42,
   "limit": null,
   "bert": {

@@ -1,12 +1,11 @@
 # Offline BOOM dataset
 
-This directory contains the 4,997 OfflineSet2 design records and the compact
-fixed structural inputs required to reproduce PB-BO model data.
+This directory contains the offline evaluation dataset of 4,997 BOOM v3 designs generated with Chipyard v1.13.0. The evaluation designs are disjoint from the 2,000 configurations used for text–AST alignment, including the 100 PPA-labeled configurations used for supervised training.
 
 ## Files
 
 - `offline.csv`: self-contained source table used by the conversion scripts.
-- `static_features/embedding/`: fixed AST and hierarchy inputs omitted by a
+- `data/offline_bo/embedding/`: fixed AST and hierarchy inputs omitted by a
   flat parameter/PPA table.
 
 ## `offline.csv` columns
@@ -65,25 +64,22 @@ area_um2    total cell area in square micrometers
 runtime_s   verilog + mem-comp + lib-comp + synth runtime in seconds
 ```
 
-All IPC, power, and area values retain the source JSON precision needed to
-reproduce the existing float32 tensors exactly.
+The feature builder converts power from watts to milliwatts for the surrogate.
 
 ## Static structural inputs
 
 `offline.csv` does not contain elaborated RTL hierarchy or AST graphs. The
-following compact assets are therefore retained explicitly:
+following structural assets are included under `data/offline_bo/embedding/`:
 
 - `local_hierarchy_embeddings.pt`: per-configuration local hierarchy features.
 - `system_wl_embeddings.pt`: per-configuration 64-dimensional WL features.
 - `module_graphs.pkl`: the 14 fixed AST module graphs shared by all records.
 - `param_ast_mask.pt`: the fixed parameter-to-AST-module mask.
 
-These files are copied unchanged by the builder and validated together with
-the CSV-derived outputs.
+The builder selects the structural rows by configuration ID and preserves the shared AST templates and WL basis.
 
 ## Provenance
 
 The nine IPC columns and full-precision PPA values were taken from
-`data/raw/offlineset/{performance,power,area}.json`. The structural assets were
-derived by the original boom-dse-workspace AST and hierarchy scripts. The
+the original PB-BO offline measurements. The AST and hierarchy features were derived from elaborated BOOM RTL. The
 runtime remains the sum of the recorded flow stages.

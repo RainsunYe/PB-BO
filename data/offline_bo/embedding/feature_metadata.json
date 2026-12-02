@@ -1,0 +1,257 @@
+{
+  "parameter_order": [
+    "fetchWidth",
+    "numFetchBufferEntries",
+    "numRasEntries",
+    "maxBrCount",
+    "ICacheWay",
+    "ICacheFetchBytes",
+    "ICacheTLB",
+    "decodeWidth",
+    "numRobEntries",
+    "numIntPhysRegisters",
+    "numFpPhysRegisters",
+    "numLdqEntries",
+    "numStqEntries",
+    "numDCacheBanks",
+    "DCacheWay",
+    "DCacheMSHR",
+    "DCacheTLB",
+    "MemIssueWidth",
+    "MemNumEntries",
+    "MemDispatchWidth",
+    "IntIssueWidth",
+    "IntNumEntries",
+    "IntDispatchWidth",
+    "FpIssueWidth",
+    "FpNumEntries",
+    "FpDispatchWidth"
+  ],
+  "value_vocab": {
+    "param_order": [
+      "fetchWidth",
+      "numFetchBufferEntries",
+      "numRasEntries",
+      "maxBrCount",
+      "ICacheWay",
+      "ICacheFetchBytes",
+      "ICacheTLB",
+      "decodeWidth",
+      "numRobEntries",
+      "numIntPhysRegisters",
+      "numFpPhysRegisters",
+      "numLdqEntries",
+      "numStqEntries",
+      "numDCacheBanks",
+      "DCacheWay",
+      "DCacheMSHR",
+      "DCacheTLB",
+      "MemIssueWidth",
+      "MemNumEntries",
+      "MemDispatchWidth",
+      "IntIssueWidth",
+      "IntNumEntries",
+      "IntDispatchWidth",
+      "FpIssueWidth",
+      "FpNumEntries",
+      "FpDispatchWidth"
+    ],
+    "param_values": {
+      "fetchWidth": [
+        4,
+        8
+      ],
+      "numFetchBufferEntries": [
+        8,
+        16,
+        20,
+        24,
+        32,
+        40
+      ],
+      "numRasEntries": [
+        16,
+        24,
+        32
+      ],
+      "maxBrCount": [
+        8,
+        12,
+        16,
+        20
+      ],
+      "ICacheWay": [
+        2,
+        4,
+        8
+      ],
+      "ICacheFetchBytes": [
+        8,
+        16
+      ],
+      "ICacheTLB": [
+        8,
+        16,
+        32
+      ],
+      "decodeWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "numRobEntries": [
+        32,
+        64,
+        96,
+        128,
+        130
+      ],
+      "numIntPhysRegisters": [
+        48,
+        64,
+        96,
+        112
+      ],
+      "numFpPhysRegisters": [
+        48,
+        64,
+        96,
+        112
+      ],
+      "numLdqEntries": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "numStqEntries": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "numDCacheBanks": [
+        1,
+        2
+      ],
+      "DCacheWay": [
+        2,
+        4,
+        8
+      ],
+      "DCacheMSHR": [
+        2,
+        4,
+        8
+      ],
+      "DCacheTLB": [
+        8,
+        16,
+        32
+      ],
+      "MemIssueWidth": [
+        1,
+        2
+      ],
+      "MemNumEntries": [
+        16,
+        32,
+        64
+      ],
+      "MemDispatchWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "IntIssueWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "IntNumEntries": [
+        16,
+        32,
+        64
+      ],
+      "IntDispatchWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "FpIssueWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "FpNumEntries": [
+        16,
+        32,
+        64
+      ],
+      "FpDispatchWidth": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "param_offsets": {
+      "fetchWidth": 0,
+      "numFetchBufferEntries": 2,
+      "numRasEntries": 8,
+      "maxBrCount": 11,
+      "ICacheWay": 15,
+      "ICacheFetchBytes": 18,
+      "ICacheTLB": 20,
+      "decodeWidth": 23,
+      "numRobEntries": 28,
+      "numIntPhysRegisters": 33,
+      "numFpPhysRegisters": 37,
+      "numLdqEntries": 41,
+      "numStqEntries": 45,
+      "numDCacheBanks": 49,
+      "DCacheWay": 51,
+      "DCacheMSHR": 54,
+      "DCacheTLB": 57,
+      "MemIssueWidth": 60,
+      "MemNumEntries": 62,
+      "MemDispatchWidth": 65,
+      "IntIssueWidth": 70,
+      "IntNumEntries": 75,
+      "IntDispatchWidth": 78,
+      "FpIssueWidth": 83,
+      "FpNumEntries": 88,
+      "FpDispatchWidth": 91
+    },
+    "total_unique_ids": 96
+  },
+  "parameters_csv": "../parameters.csv",
+  "text_encoder": {
+    "pooling": "final_adapter_down_cls",
+    "base_model": {
+      "config.json": "55201534983b7fc982d718fcddbc845c5b3a605b51098420bef38dbdbfff9c73",
+      "model.safetensors": "febe0d27be471de46b4810344ebb7edd0672037fbffe9175f7e169b6be39075e",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "1f92c93d2e31974acffab86d48e80a9357acb18c68346c5472ef1d12c72d5d77",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "adapter": {
+      "adapter_config.json": "30e8c815308d6e487a8bf333cbafe78d9c1128e14e8995e22aaff42cdbd49c52",
+      "pytorch_adapter.bin": "2065827750fb43d9329826594315d6d471a2f96aff5aa548f66e593e39107c2d",
+      "training.json": "a23f578cb2bc303a3c8ffe9ea306963314f01b605a19aa71b239217bf268313d"
+    },
+    "prompt_sha256": "d6a213f5cb28d0a20f6b743a0ac5d9f85e67312b764e1029e48427474219711d"
+  }
+}

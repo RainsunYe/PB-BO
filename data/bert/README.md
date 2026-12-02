@@ -1,21 +1,23 @@
 # PB-BO BERT assets
 
-`adapter/` contains the trained `hw_mlm_adapter` 128-dimensional bottleneck
-adapter. `prompt/param_value_description.txt` contains the parameter-value text
-used to generate embeddings.
+`adapter/` contains the trained `hw_mlm_adapter`, a 128-dimensional bottleneck adapter for `bert-base-uncased`. `prompt/param_value_description.txt` contains the parameter-value descriptions used by the feature builder.
 
-The public `bert-base-uncased` base weights are intentionally not duplicated:
-the local source file is about 438 MB, exceeding the normal per-file size for a
-GitHub repository. Pass a local base-model directory with `--base-model`, or use
-the configured standard model name when network model resolution is available.
+The text features are the CLS-token activations from the final BERT layer's adapter down projection and activation. The adapter was trained with masked language modeling on hardware text and a parameter-description contrastive loss.
 
-The independently regenerated `bert_embeddings.pt` is verified byte-for-byte
-against `data/offline_bo/embedding/bert_embeddings.pt`.
+The offline search demo uses the bundled [offline feature pack](../offline_bo/) with the [pretrained checkpoint](../checkpoints/pretrained/model.pt). When rebuilding or subsetting that pack, pass `--reuse-bert data/offline_bo/embedding/bert_embeddings.pt` to keep the checkpoint's text feature basis. Cache reuse requires the adjacent `config_id_map.json`, `value_data.pt`, and `value_vocab.json`.
 
-SHA-256:
+Fresh BERT encoding or adapter training creates a new text feature basis. Use that basis for both training and evaluation packs and train a paired PPA checkpoint. To encode features locally, run the builder from the repository root with the public BERT base model or a local model directory.
 
-```text
-6c48ea226c49c491b95b97b6e7e05b5c29349b0283cd55afb6ec3839fe493534  adapter/adapter_config.json
-72f830980420b989a102a9a0db991d9928afa54d26b407abc95be20b23ca786b  adapter/pytorch_adapter.bin
-d6a213f5cb28d0a20f6b743a0ac5d9f85e67312b764e1029e48427474219711d  prompt/param_value_description.txt
+```bash
+python -m scripts.build_offline_bo --base-model bert-base-uncased \
+  --output-dir runs/offline_features
+```
+
+To train an adapter, supply your own hardware corpus. Omit `--init-adapter` to train a fresh adapter from `bert-base-uncased`. Pass `--init-adapter` to continue training an existing adapter, as in this example.
+
+```bash
+python -m scripts.train_text_adapter --base-model bert-base-uncased \
+  --corpus /path/to/hardware-corpus.txt \
+  --descriptions data/bert/prompt/param_value_description.txt \
+  --init-adapter data/bert/adapter --output-dir runs/text-adapter
 ```

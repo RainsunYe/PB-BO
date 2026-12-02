@@ -1,0 +1,17 @@
+{
+  "workspace_config_dir": "inputs/rtl-configs",
+  "workspace_label_dirs": ["inputs/rtl-configs"],
+  "workspace_size": 2000,
+  "hierarchy_dir": "inputs/rtl-configs/hierarchy",
+  "ast_dir": "inputs/ast",
+  "value_vocab": "data/offline_bo/embedding/value_vocab.json",
+  "output_dir": "runs/workspace",
+  "seed": 42,
+  "bert": {
+    "base_model": "bert-base-uncased",
+    "adapter_dir": "data/bert/adapter",
+    "prompt_path": "data/bert/prompt/param_value_description.txt",
+    "device": "auto",
+    "batch_size": 32
+  }
+}

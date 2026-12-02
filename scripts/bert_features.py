@@ -1,15 +1,13 @@
-"""BERT adapter boundary for deterministic PB-BO feature generation."""
+"""Domain-adapted BERT features for the paper's text modality."""
 
 from __future__ import annotations
 
-import random
 import re
 from pathlib import Path
 
-import numpy as np
 import torch
 
-from offline_data import PARAM_ORDER
+from pbbo.schema import PARAM_ORDER
 
 
 BOTTLENECK_DIM = 128
@@ -17,15 +15,39 @@ ADAPTER_NAME = "hw_mlm_adapter"
 
 
 def _load_description_map(path: Path) -> dict[tuple[str, int], str]:
-    pattern = re.compile(r"^\s*When\s+(\w+)\s+is\s+(\d+)\s*,", re.IGNORECASE)
+    pattern = re.compile(r"^\s*When\s+(\w+)\s+is\s+(-?\d+)\s*,", re.IGNORECASE)
     descriptions = {}
-    with path.open() as stream:
-        for raw_line in stream:
-            line = raw_line.strip()
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            line = line.strip()
             match = pattern.match(line)
-            if match:
-                descriptions[(match.group(1), int(match.group(2)))] = line
+            if not match:
+                continue
+            key = (match.group(1).casefold(), int(match.group(2)))
+            if key in descriptions and descriptions[key] != line:
+                raise ValueError(f"{path}: conflicting descriptions for {key}")
+            descriptions[key] = line
     return descriptions
+
+
+def find_adapter_bottleneck(bert: torch.nn.Module) -> torch.nn.Module:
+    """Return the active final layer's down projection and activation."""
+    matches = [
+        module
+        for name, module in bert.encoder.layer[-1].named_modules()
+        if name.endswith(f"adapters.{ADAPTER_NAME}.adapter_down")
+        and any(
+            isinstance(layer, torch.nn.Linear)
+            and layer.out_features == BOTTLENECK_DIM
+            for layer in module.modules()
+        )
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Expected one {BOTTLENECK_DIM}-dimensional {ADAPTER_NAME} bottleneck "
+            f"in the final BERT layer, found {len(matches)}"
+        )
+    return matches[0]
 
 
 def build_bert_embeddings(
@@ -35,6 +57,7 @@ def build_bert_embeddings(
     prompt_path: Path,
     device_name: str,
     seed: int,
+    batch_size: int = 32,
 ) -> torch.Tensor:
     from transformers import AutoModelForMaskedLM, AutoTokenizer
 
@@ -45,81 +68,54 @@ def build_bert_embeddings(
             "The adapters package is required; install requirements-data.txt"
         ) from error
 
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+    if batch_size < 1:
+        raise ValueError("BERT batch_size must be positive")
     if device_name == "auto":
         device_name = "cuda" if torch.cuda.is_available() else "cpu"
     device = torch.device(device_name)
 
     descriptions = _load_description_map(prompt_path)
-    unique_keys = sorted({
-        (param, int(record[param]))
+    row_keys = [
+        [(param.casefold(), int(record[param])) for param in PARAM_ORDER]
         for record in records
-        for param in PARAM_ORDER
-    })
-    texts = [
-        descriptions.get(
-            key, f"When {key[0]} is {key[1]}, this parameter is set to {key[1]}."
-        )
-        for key in unique_keys
     ]
+    unique_keys = sorted({key for row in row_keys for key in row})
+    missing = [key for key in unique_keys if key not in descriptions]
+    if missing:
+        raise ValueError(f"{prompt_path}: missing parameter/value descriptions: {missing}")
+    texts = [descriptions[key] for key in unique_keys]
 
     tokenizer = AutoTokenizer.from_pretrained(base_model)
-    encodings = tokenizer(
-        texts,
-        max_length=128,
-        padding="max_length",
-        truncation=True,
-        return_tensors="pt",
-    )
-    model = AutoModelForMaskedLM.from_pretrained(base_model)
-    adapters.init(model)
-    model.load_adapter(
-        str(adapter_dir), load_as=ADAPTER_NAME, set_active=True
-    )
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(seed)
+        model = AutoModelForMaskedLM.from_pretrained(base_model)
+        adapters.init(model)
+        model.load_adapter(str(adapter_dir), load_as=ADAPTER_NAME, set_active=True)
     bert = model.bert.to(device).eval()
 
-    down_projection = next(
-        (
-            module
-            for _, module in bert.encoder.layer[-1].named_modules()
-            if isinstance(module, torch.nn.Linear)
-            and module.out_features == BOTTLENECK_DIM
-        ),
-        None,
-    )
-    if down_projection is None:
-        raise RuntimeError("Could not find the trained 128-dim adapter bottleneck")
+    vectors: list[torch.Tensor] = []
 
-    vectors = []
-    with torch.no_grad():
-        for index in range(len(unique_keys)):
-            captured: dict[str, torch.Tensor] = {}
+    def capture(_module, _inputs, output):
+        vectors.append(output[:, 0, :].cpu())
 
-            def capture(_module, _inputs, output):
-                captured["bottleneck"] = output.detach()
-
-            hook = down_projection.register_forward_hook(capture)
-            bert(
-                input_ids=encodings["input_ids"][index:index + 1].to(device),
-                attention_mask=encodings["attention_mask"][index:index + 1].to(device),
-            )
+    with torch.inference_mode():
+        hook = find_adapter_bottleneck(bert).register_forward_hook(capture)
+        try:
+            for start in range(0, len(texts), batch_size):
+                encodings = tokenizer(
+                    texts[start:start + batch_size],
+                    max_length=128,
+                    padding=True,
+                    truncation=True,
+                    return_tensors="pt",
+                )
+                bert(**encodings.to(device))
+        finally:
             hook.remove()
-            vector = torch.nn.functional.gelu(captured["bottleneck"])[0, 0, :]
-            vectors.append(vector.cpu())
 
-    key_to_vector = {
-        key: vectors[index] for index, key in enumerate(unique_keys)
-    }
-    embeddings = torch.zeros(
-        len(records), len(PARAM_ORDER), BOTTLENECK_DIM, dtype=torch.float32
-    )
-    for row_index, record in enumerate(records):
-        for param_index, param in enumerate(PARAM_ORDER):
-            embeddings[row_index, param_index] = key_to_vector[
-                (param, int(record[param]))
-            ]
-    return embeddings
+    table = torch.cat(vectors).float()
+    if table.shape != (len(unique_keys), BOTTLENECK_DIM) or not table.isfinite().all():
+        raise RuntimeError("BERT produced invalid bottleneck features")
+    key_indices = {key: index for index, key in enumerate(unique_keys)}
+    indices = torch.tensor([[key_indices[key] for key in row] for row in row_keys])
+    return table[indices]
