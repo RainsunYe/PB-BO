@@ -78,8 +78,7 @@ If you find this work useful in your research, please cite our paper:
 ```bibtex
 @article{sun2026pbbo,
   title   = {Parameter-Centric and Bottleneck-Aware Bayesian Optimization for Microarchitecture Exploration},
-  author  = {Xin Sun and Tianyang Zhang and Donger Luo and
-             Xinyun Zhang and Hao Geng and Qing He and Yuyang Ye},
+  author  = {Xin Sun and Tianyang Zhang and Donger Luo and Xinyun Zhang and Hao Geng and Qing He and Yuyang Ye},
   journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
   year    = {to be published}
 }
