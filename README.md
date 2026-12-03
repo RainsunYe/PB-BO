@@ -1,5 +1,7 @@
 # PB-BO
 
+Official implementation of **Parameter-Centric and Bottleneck-Aware Bayesian Optimization for Microarchitecture Exploration**, accepted for publication in **IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD)**.
+
 PB-BO is a parameter-centric and bottleneck-aware Bayesian optimization framework for microarchitecture exploration. This repository provides the Python implementation, pretrained PPA surrogate, offline BOOM dataset, and a complete search demo.
 
 ## Overview
@@ -66,4 +68,19 @@ To build a custom feature pack and train the surrogate from your own labeled des
 ```bash
 python -m scripts.build_offline_bo --config /path/to/config.json --output-dir runs/training_data
 python -m pbbo train --data runs/training_data/embedding
+```
+
+
+## Citation
+
+If you find this work useful in your research, please cite our paper:
+
+```bibtex
+@article{sun2026pbbo,
+  title   = {Parameter-Centric and Bottleneck-Aware Bayesian Optimization for Microarchitecture Exploration},
+  author  = {Xin Sun and Tianyang Zhang and Donger Luo and
+             Xinyun Zhang and Hao Geng and Qing He and Yuyang Ye},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  year    = {to be published}
+}
 ```
